@@ -1,0 +1,10 @@
+[server]
+# Only this computer can open the app (not other devices on your Wi-Fi)
+address = "localhost"
+port = 8501
+# Maximum upload size in MB (keep equal to MAX_UPLOAD_MB in .env.example)
+maxUploadSize = 20
+
+[browser]
+# Do not send usage statistics to Streamlit
+gatherUsageStats = false
