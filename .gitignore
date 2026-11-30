@@ -1,0 +1,40 @@
+# --- Python environment & caches ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Secrets ---
+.env
+*.key
+*.pem
+
+# --- Runtime data: NEVER commit uploaded or processed documents ---
+uploads/
+outputs/
+temp/
+tmp/
+logs/
+*.log
+
+# --- Private data folder: real documents must never enter the repo ---
+private_data/
+
+# --- Trained models & experiment outputs (regenerate instead of committing) ---
+models/
+*.pt
+*.pth
+*.joblib
+*.pkl
+evaluation/results/
+
+# --- Editor / OS files ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
