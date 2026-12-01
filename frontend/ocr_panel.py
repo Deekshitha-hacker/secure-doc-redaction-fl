@@ -8,6 +8,8 @@ from backend.config import Settings
 from backend.document_loader import DocumentLoadError, PageImage, load_document
 from backend.file_validation import ValidationResult
 from backend.ocr_engine import OCRError, OCRWord, run_ocr, summarize_words
+from detection.coordinate_mapper import build_text, map_detections
+from detection.regex_detector import detect_in_text
 
 BOX_OK = (37, 99, 235)    # blue: confident words
 BOX_LOW = (220, 38, 38)   # red: low-confidence words
@@ -20,6 +22,25 @@ def draw_word_boxes(image: Image.Image, words: list[OCRWord], threshold: int) ->
     for word in words:
         colour = BOX_LOW if word.confidence < threshold else BOX_OK
         draw.rectangle([word.left, word.top, word.right, word.bottom], outline=colour, width=2)
+    return canvas
+
+
+def find_sensitive_regions(page: PageImage, words: list[OCRWord]) -> list[dict]:
+    """Phase 4 detection followed by Phase 5 mapping for one page."""
+    text, spans = build_text(words)
+    return map_detections(
+        detect_in_text(text), spans, page.image.size, page=page.page_number
+    )
+
+
+def draw_sensitive_boxes(image: Image.Image, regions: list[dict]) -> Image.Image:
+    """Return a copy of the image with each sensitive region outlined and labelled."""
+    canvas = image.copy()
+    draw = ImageDraw.Draw(canvas)
+    for region in regions:
+        x0, y0, x1, y1 = region["box"]
+        draw.rectangle([x0, y0, x1, y1], outline=BOX_LOW, width=4)
+        draw.text((x0, max(0, y0 - 22)), region["entity_type"], fill=BOX_LOW, font_size=20)
     return canvas
 
 
@@ -126,3 +147,15 @@ def render_ocr_panel(
             for i, w in enumerate(words)
         ]
         st.dataframe(rows, width="stretch", hide_index=True, height=520)
+
+    st.subheader("Step 3 · Detected sensitive data")
+    regions = find_sensitive_regions(page, words)
+    if not regions:
+        st.info("Nothing was detected on this page. Check it yourself before sharing.")
+        return
+    st.image(draw_sensitive_boxes(page.image, regions), width="stretch")
+    st.dataframe(
+        [{"Type": r["entity_type"], "Score": r["score"], "Box": str(r["box"])} for r in regions],
+        width="stretch",
+        hide_index=True,
+    )
