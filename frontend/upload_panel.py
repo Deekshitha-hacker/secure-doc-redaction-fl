@@ -71,6 +71,5 @@ def render_upload_panel(settings: Settings) -> list[tuple[ValidationResult, byte
 
     # A table displays file names as plain text, so a malicious file name
     # cannot inject formatting or links into the page.
-    st.dataframe(rows, use_container_width=True, hide_index=True)
-
+    st.dataframe(rows, width="stretch", hide_index=True)
     return accepted
